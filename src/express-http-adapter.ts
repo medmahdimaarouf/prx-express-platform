@@ -1,4 +1,4 @@
-import { PrxContainer, HttpAdapter, Router } from "@proxtractor/core";
+import { PrxContainer, HttpAdapter, Route } from "@proxtractor/core";
 import * as express from "express";
 import *as http from "http";
 
@@ -12,17 +12,23 @@ export class ExpressHttpAdapter extends HttpAdapter {
 
     init(): void {
         this.httpServer = http.createServer(this.expressApplication);
-        const router: Router = this.container.router;
+        const route: Route = this.container.router;
         //this.expressApplication.use('/api/tasks', this.bindRouter(router));
-        this.expressApplication.use('/api/route-map', (req, res) => {
-            return res.status(200).json(this.buildRouteMap(router))
+        const root = express.Router()
+        root.get('/', (req, res) => {
+            try {
+                return res.status(200).json(route.getMap())
+            } catch (err) {
+                return res.status(500).json(err)
+            };
         });
+        this.expressApplication.use('/', root);
     }
 
-    bindRouter(router: Router): express.Router {
+    bindRouter(router: Route): express.Router {
         const roote = express.Router();
 
-        for (let [path, taskRequest] of router.requests) {
+        for (let [path, taskRequest] of router.tasks) {
             roote.get(path, (req, res, next) => {
                 taskRequest
             })
