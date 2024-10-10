@@ -16,7 +16,7 @@
     "build": "tsc -p tsconfig.json",
     "build:watch": "tsc -p tsconfig.json --watch",
     "nodemon:test": "nodemon dist/test/index.js",
-    "link:deps": "npm link @proxtractor/core",
+    "link:deps": "npm link @proxtractor/core @proxtractor/common",
     "test": "npx ts-node test"
   },
   "keywords": [
@@ -30,6 +30,7 @@
   "license": "MIT",
   "dependencies": {
     "@proxtractor/core": "file:@proxtractor/core/dist",
+    "@proxtractor/common": "file:@proxtractor/common/dist",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.13.2",
     "dotenv": "^16.4.5",
