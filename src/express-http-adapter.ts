@@ -1,5 +1,6 @@
 import { DataSet, DataSetAdapter, IDataModel } from "@proxtractor/common";
 import { HttpAdapter, PrxContainer, Router, RunTaskRequestOptions } from "@proxtractor/core";
+import { isArray } from "class-validator";
 import * as express from "express";
 import * as http from "http";
 
@@ -28,25 +29,31 @@ export class ExpressHttpAdapter extends HttpAdapter {
         return roote;
     }
 
-    bindTaskRoute(router: Router, path: string): express.Router {
+    bindTaskWorkersRoute(router: Router, path: string): express.Router {
         const roote = express.Router();
-
         roote.get('', (req, res, next) => {
-            return res.status(200).json(router.getTask(path));
+            return res.status(200).json(router.getTaskWorkers(path));
         });
 
-        roote.get('/workers', (req, res, next) => {
-            return res.status(200).json([]);
+        roote.post('', (req, res, next) => {
+            router.runTask(path, req.body).then(worker => {
+                return res.status(200).json(worker);
+            }).catch(error => { return res.status(500).json({ error: error.message }); })
         });
 
-        roote.get('/data', (req, res, next) => {
+        return roote;
+    }
+
+    bindTaskDataRoute(router: Router, path: string): express.Router {
+        const roote = express.Router();
+        roote.get('', (req, res, next) => {
             try {
                 const dataSetAdapter: DataSetAdapter<DataSet> = router.getModule().get(DataSetAdapter)?.injector.resolve<DataSetAdapter<DataSet<IDataModel>>>()!;
                 const task = router.getTask(path);
 
                 dataSetAdapter.getDataset(task.dataSetName!).then(dataset => {
                     dataset?.get().then(data => {
-                        return res.status(200).json(JSON.parse(data?.toString()!));
+                        return res.status(200).json(Array.from(data, e => JSON.parse(e.toString())));
                     })
                 }).catch(error => {
                     return res.status(500).json({ error: error.message });
@@ -57,13 +64,19 @@ export class ExpressHttpAdapter extends HttpAdapter {
 
         });
 
-        roote.post('', (req, res, next) => {
-            return res.status(200).json();
+
+        return roote;
+    }
+
+    bindTaskRoute(router: Router, path: string): express.Router {
+        const roote = express.Router();
+
+        roote.get('', (req, res, next) => {
+            return res.status(200).json(router.getTask(path));
         });
 
-        roote.put('', (req, res, next) => {
-            return res.status(200).json();
-        });
+        roote.use('/workers', this.bindTaskWorkersRoute(router, path));
+        roote.use('/data', this.bindTaskDataRoute(router, path));
 
         return roote;
     }
