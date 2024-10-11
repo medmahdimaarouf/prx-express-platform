@@ -52,7 +52,7 @@ export class ExpressHttpAdapter extends HttpAdapter {
                 const task = router.getTask(path);
 
                 dataSetAdapter.getDataset(task.dataSetName!).then(dataset => {
-                    dataset?.get().then(data => {
+                    dataset?.get().then((data:Array<IDataModel>) => {
                         return res.status(200).json(Array.from(data, e => JSON.parse(e.toString())));
                     })
                 }).catch(error => {
