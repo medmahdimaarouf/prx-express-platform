@@ -1,6 +1,5 @@
 import { DataSet, DataSetAdapter, IDataModel } from "@proxtractor/common";
 import { HttpAdapter, PrxContainer, Router, RunTaskRequestOptions } from "@proxtractor/core";
-import { isArray } from "class-validator";
 import * as express from "express";
 import * as http from "http";
 
@@ -52,8 +51,8 @@ export class ExpressHttpAdapter extends HttpAdapter {
                 const task = router.getTask(path);
 
                 dataSetAdapter.getDataset(task.dataSetName!).then(dataset => {
-                    dataset?.get().then((data:Array<IDataModel>) => {
-                        return res.status(200).json(Array.from(data, e => JSON.parse(e.toString())));
+                    dataset?.get().then((data:any) => {
+                        return res.status(200).json(Array.from(data, (e:any) => JSON.parse(e.toString())));
                     })
                 }).catch(error => {
                     return res.status(500).json({ error: error.message });
